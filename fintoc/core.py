@@ -63,6 +63,7 @@ class Fintoc:
         jws_private_key=None,
         max_retries=0,
         retry_delay=0.5,
+        max_retry_delay=Client.DEFAULT_MAX_RETRY_DELAY,
     ):
         self._client = Client(
             base_url=f"{API_BASE_URL}",
@@ -72,6 +73,7 @@ class Fintoc:
             jws_private_key=jws_private_key,
             max_retries=max_retries,
             retry_delay=retry_delay,
+            max_retry_delay=max_retry_delay,
         )
         self.charges = ChargesManager("/v1/charges", self._client)
         self.checkout_sessions = CheckoutSessionsManager(
