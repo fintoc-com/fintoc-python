@@ -414,3 +414,17 @@ class TestFintocErrorFrom:
         err = fintoc_error_from(http_error)
         assert isinstance(err, ApiError)
         assert "Invalid parameters supplied" in str(err)
+
+    def test_non_utf8_windows_1252_html_response_502(self):
+        req = httpx.Request("GET", "https://api.fintoc.com/v1/links")
+        resp = httpx.Response(
+            status_code=502,
+            content="<html>502 Error de conexión</html>".encode("cp1252"),
+            headers={"content-type": "text/html; charset=windows-1252"},
+            request=req,
+        )
+        http_error = httpx.HTTPStatusError("Bad Gateway", request=req, response=resp)
+        err = fintoc_error_from(http_error)
+        assert isinstance(err, ApiError)
+        assert "http_502" in str(err)
+        assert "502 Error de conexi" in str(err)

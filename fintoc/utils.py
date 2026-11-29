@@ -108,7 +108,7 @@ def fintoc_error_from(http_error):
                         "message": str(flat_message),
                     }
                 )
-    except (JSONDecodeError, AttributeError):
+    except (JSONDecodeError, UnicodeDecodeError, AttributeError):
         pass
 
     fallback_message = (
