@@ -13,6 +13,7 @@ from .movements_manager import MovementsManager
 from .organizations_manager import OrganizationsManager
 from .payment_intents_manager import PaymentIntentsManager
 from .payment_links_manager import PaymentLinksManager
+from .payout_items_manager import PayoutItemsManager
 from .payout_resources_manager import PayoutResourcesManager
 from .payouts_manager import PayoutsManager
 from .refresh_intents_manager import RefreshIntentsManager

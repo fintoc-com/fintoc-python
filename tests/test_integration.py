@@ -27,6 +27,7 @@ from fintoc.resources import (
     PaymentMethod,
     PaymentMethodInstallments,
     Payout,
+    PayoutItem,
     Product,
     Refund,
     SettlementAccount,
@@ -1862,6 +1863,24 @@ class TestFintocIntegration:
             assert resource.url == f"v1/payouts/{payout_id}/resources"
             assert resource.params.resource_type == resource_type
 
+    def test_payout_items_list(self):
+        """Test listing the items of a payout."""
+        payout_id = "test_payout_id"
+
+        items = list(
+            self.fintoc.payouts.items.list(
+                payout_id=payout_id, resource_id="pi_12345", per_page=300
+            )
+        )
+
+        assert len(items) > 0
+        for item in items:
+            assert isinstance(item, PayoutItem)
+            assert item.method == "get"
+            assert item.url == f"v1/payouts/{payout_id}/items"
+            assert item.params.resource_id == "pi_12345"
+            assert item.params.per_page == "300"
+
     def test_refund_voucher_url(self):
         """Test getting the voucher URL of a refund."""
         refund_id = "test_refund_id"
@@ -2281,6 +2300,18 @@ class TestFintocIntegration:
             f"v2/crossborder/transfers/{transfer_id}/simulate_credit"
         )
 
+    def test_v2_crossborder_transfer_simulate_deposit(self):
+        """Test simulating the deposit of a crossborder transfer using v2 API."""
+        transfer_id = "xbt_12345"
+
+        transfer = self.fintoc.v2.crossborder.transfers.simulate_deposit(transfer_id)
+
+        assert isinstance(transfer, CrossborderTransfer)
+        assert transfer.method == "post"
+        assert transfer.url == (
+            f"v2/crossborder/transfers/{transfer_id}/simulate_deposit"
+        )
+
 
 class TestFintocCustomResponses:
     """Tests for operations whose responses the shared HTTP mock can't represent."""
@@ -2329,6 +2360,33 @@ class TestFintocCustomResponses:
         assert request.method == "PATCH"
         assert request.url.path == "/v1/links/link_12345_token_abc"
 
+    @pytest.mark.parametrize(
+        "resource_type,expected",
+        [
+            ("refund", ["refund"]),
+            (["refund", "chargeback"], ["refund", "chargeback"]),
+            (None, []),
+        ],
+    )
+    def test_payout_items_list_resource_type(self, resource_type, expected):
+        """Test filtering the items of a payout by one or more resource types."""
+        self.response = [{"id": "poi_12345", "object": "payout_item"}]
+
+        items = list(
+            self.fintoc.payouts.items.list(
+                payout_id="po_12345", resource_type=resource_type
+            )
+        )
+
+        request = self.requests[-1]
+        assert request.method == "GET"
+        assert request.url.path == "/v1/payouts/po_12345/items"
+        assert request.url.params.get_list("resource_type[]") == expected
+        assert "resource_type" not in request.url.params
+        assert len(items) == 1
+        assert isinstance(items[0], PayoutItem)
+        assert items[0].id == "poi_12345"
+
     def test_v2_payment_method_create_multipart_fields(self):
         """Test the multipart encoding of a payment method creation."""
         self.response = {"id": "pm_12345", "object": "payment_method"}
@@ -2340,6 +2398,7 @@ class TestFintocCustomResponses:
                 "account_number": "000000000000000000",
                 "account_type": "clabe",
                 "interval": "month",
+                "interval_count": 1,
                 "max_amount": 100000,
                 "institution_id": None,
                 "account_holder": {"rfc": "AAA010101AAA"},
@@ -2365,6 +2424,7 @@ class TestFintocCustomResponses:
             "mx_direct_debit[account_number]": "000000000000000000",
             "mx_direct_debit[account_type]": "clabe",
             "mx_direct_debit[interval]": "month",
+            "mx_direct_debit[interval_count]": "1",
             "mx_direct_debit[max_amount]": "100000",
             "mx_direct_debit[account_holder][rfc]": "AAA010101AAA",
         }

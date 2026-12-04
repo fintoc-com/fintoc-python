@@ -310,6 +310,18 @@ charges = client.payouts.resources.list(
 )
 ```
 
+Once a payout's `items_status` is `ready`, list the items that make it up. Pass one
+`resource_type` or a list of them to filter the items:
+
+```python
+items = client.payouts.items.list(
+    payout_id="po_0ujsswThIGTUYm2K8FjOOfXtY1K",
+    resource_type=["refund", "chargeback"],
+)
+for item in items:
+    print(item.resource_id, item.net)
+```
+
 #### Organizations
 
 Partnerships can create an organization for a company they refer. In `test` mode, the
@@ -352,6 +364,7 @@ payment_method = client.v2.payment_methods.create(
         "account_number": "000000000000000000",
         "account_type": "clabe",
         "interval": "month",
+        "interval_count": 1,
         "max_amount": 100000,
         "consent_documents": {
             "contract": "contract.pdf",
@@ -415,6 +428,9 @@ transfer = client.v2.crossborder.transfers.cancel(transfer.id)
 
 # In test mode, simulate the credit of a transfer
 transfer = client.v2.crossborder.transfers.simulate_credit(transfer.id)
+
+# In test mode, simulate the crypto deposit of a usdt_to_mx or usdc_to_mx transfer
+transfer = client.v2.crossborder.transfers.simulate_deposit(transfer.id)
 ```
 
 #### Transfer batches
