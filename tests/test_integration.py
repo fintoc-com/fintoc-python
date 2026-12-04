@@ -2365,6 +2365,7 @@ class TestFintocCustomResponses:
         [
             ("refund", ["refund"]),
             (["refund", "chargeback"], ["refund", "chargeback"]),
+            (None, []),
         ],
     )
     def test_payout_items_list_resource_type(self, resource_type, expected):
