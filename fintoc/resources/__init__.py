@@ -20,6 +20,7 @@ from .other_taxes import OtherTaxes
 from .payment_intent import PaymentIntent
 from .payment_link import PaymentLink
 from .payout import Payout
+from .payout_item import PayoutItem
 from .refresh_intent import RefreshIntent
 from .refund import Refund
 from .services_invoice import ServicesInvoice
