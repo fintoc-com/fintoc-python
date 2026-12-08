@@ -31,6 +31,7 @@ from fintoc.managers.v2 import AccountVerificationsManager
 from fintoc.managers.v2 import CheckoutSessionsManager as CheckoutSessionsManagerV2
 from fintoc.managers.v2 import (
     CrossborderBeneficiariesManager,
+    CrossborderInvoicesManager,
     CrossborderQuotesManager,
     CrossborderTransfersManager,
     CustomersManager,
@@ -132,3 +133,4 @@ class _FintocV2Crossborder:
         self.transfers = CrossborderTransfersManager(
             "/v2/crossborder/transfers", client
         )
+        self.invoices = CrossborderInvoicesManager("/v2/crossborder/invoices", client)

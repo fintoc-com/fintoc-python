@@ -11,6 +11,7 @@ from fintoc.resources import (
     AccountCertificate,
     Charge,
     CrossborderBeneficiary,
+    CrossborderInvoice,
     CrossborderQuote,
     CrossborderTransfer,
     Customer,
@@ -2311,6 +2312,32 @@ class TestFintocIntegration:
         assert transfer.url == (
             f"v2/crossborder/transfers/{transfer_id}/simulate_deposit"
         )
+
+    def test_v2_crossborder_invoice_create(self, tmp_path):
+        """Test uploading a crossborder invoice using v2 API."""
+        file_path = tmp_path / "invoice-001.pdf"
+        file_path.write_bytes(b"%PDF-1.4 test file")
+
+        invoice = self.fintoc.v2.crossborder.invoices.create(str(file_path))
+
+        assert isinstance(invoice, CrossborderInvoice)
+        assert invoice.method == "post"
+        assert invoice.url == "v2/crossborder/invoices"
+        assert getattr(invoice.headers, "content-type").startswith(
+            "multipart/form-data"
+        )
+        assert invoice.json.multipart is True
+
+    def test_v2_crossborder_invoice_create_with_file_object(self):
+        """Test uploading a crossborder invoice from a file object using v2 API."""
+        file = io.BytesIO(b"%PDF-1.4 test file")
+
+        invoice = self.fintoc.v2.crossborder.invoices.create(file)
+
+        assert isinstance(invoice, CrossborderInvoice)
+        assert invoice.method == "post"
+        assert invoice.url == "v2/crossborder/invoices"
+        assert invoice.json.multipart is True
 
 
 class TestFintocCustomResponses:

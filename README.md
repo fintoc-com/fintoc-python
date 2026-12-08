@@ -399,7 +399,7 @@ print(certificate.download_url, certificate.expires_at)
 
 #### Crossborder
 
-Crossborder quotes, beneficiaries and transfers are under the `v2.crossborder` namespace.
+Crossborder quotes, beneficiaries, invoices and transfers are under the `v2.crossborder` namespace.
 Create a quote to lock the exchange rate, and accept it with a transfer to a beneficiary:
 
 ```python
@@ -422,6 +422,15 @@ transfer = client.v2.crossborder.transfers.create(
     quote_id=quote.id, beneficiary_id=beneficiary.id, reference="Factura 123"
 )
 print(transfer.funding_instructions.clabe)
+
+# Transfers to China or Hong Kong need the invoice (a PDF) that supports them
+invoice = client.v2.crossborder.invoices.create("invoice-001.pdf")
+transfer = client.v2.crossborder.transfers.create(
+    quote_id=quote.id,
+    beneficiary_id=beneficiary.id,
+    reference="Factura 123",
+    invoice_id=invoice.id,
+)
 
 # Cancel a transfer that is still waiting for its funds
 transfer = client.v2.crossborder.transfers.cancel(transfer.id)

@@ -6,6 +6,7 @@ from .account_number import AccountNumber
 from .account_statement import AccountStatement
 from .account_verification import AccountVerification
 from .crossborder_beneficiary import CrossborderBeneficiary
+from .crossborder_invoice import CrossborderInvoice
 from .crossborder_quote import CrossborderQuote
 from .crossborder_transfer import CrossborderTransfer
 from .entity import Entity
