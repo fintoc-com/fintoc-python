@@ -423,13 +423,36 @@ transfer = client.v2.crossborder.transfers.create(
 )
 print(transfer.funding_instructions.clabe)
 
-# Transfers to China or Hong Kong need the invoice (a PDF) that supports them
+# Transfers to China or Hong Kong use mx_to_cn_hk quotes, locked by the USD the
+# cn_hk_bank beneficiary receives, and need the invoice (a PDF) that supports them
+quote = client.v2.crossborder.quotes.create(
+    direction="mx_to_cn_hk",
+    target_amount=500000,
+    beneficiary_id=cn_hk_beneficiary.id,
+)
 invoice = client.v2.crossborder.invoices.create("invoice-001.pdf")
 transfer = client.v2.crossborder.transfers.create(
     quote_id=quote.id,
-    beneficiary_id=beneficiary.id,
+    beneficiary_id=cn_hk_beneficiary.id,
     reference="Factura 123",
     invoice_id=invoice.id,
+)
+
+# Transfers to the euro zone pay an iban beneficiary with a BIC, using mx_to_eur quotes
+eur_beneficiary = client.v2.crossborder.beneficiaries.create(
+    account_scheme="iban",
+    holder_type="business",
+    business_name="Acme GmbH",
+    account_identifier="DE89370400440532013000",
+    bic="COBADEFFXXX",
+    bank_name="Commerzbank",
+    country="DE",
+)
+quote = client.v2.crossborder.quotes.create(
+    direction="mx_to_eur", target_amount=100000, beneficiary_id=eur_beneficiary.id
+)
+transfer = client.v2.crossborder.transfers.create(
+    quote_id=quote.id, beneficiary_id=eur_beneficiary.id, reference="Factura 123"
 )
 
 # Cancel a transfer that is still waiting for its funds
