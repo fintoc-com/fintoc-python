@@ -425,6 +425,7 @@ print(transfer.funding_instructions.clabe)
 
 # Transfers to China or Hong Kong use mx_to_cn_hk quotes, locked by the USD the
 # cn_hk_bank beneficiary receives, and need the invoice (a PDF) that supports them
+cn_hk_beneficiary = client.v2.crossborder.beneficiaries.get("xbb_cn_hk_beneficiary_id")
 quote = client.v2.crossborder.quotes.create(
     direction="mx_to_cn_hk",
     target_amount=500000,
