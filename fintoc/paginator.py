@@ -13,17 +13,18 @@ def paginate(
     url: str,
     params: dict[str, str] = {},
     headers: dict[str, str] = {},
+    send=None,
 ):
     """
     Fetch a paginated resource and return a generator with all of
     its instances.
     """
-    response = request(client, url, params=params, headers=headers)
+    response = request(client, url, params=params, headers=headers, send=send)
     elements = response["elements"]
     for element in elements:
         yield element
     while response.get("next"):
-        response = request(client, response.get("next"), headers=headers)
+        response = request(client, response.get("next"), headers=headers, send=send)
         elements = response["elements"]
         for element in elements:
             yield element
@@ -34,13 +35,15 @@ def request(
     url: str,
     params: dict[str, str] = {},
     headers: dict[str, str] = {},
+    send=None,
 ):
     """
     Fetch a page of a resource and return its elements and the next
     page of the resource.
     """
     _request = httpx.Request("get", url, params=params, headers=headers)
-    response = client.send(_request)
+    send_fn = send or client.send
+    response = send_fn(_request)
     response.raise_for_status()
     headers = parse_link_headers(response.headers.get("link"))
     next_ = headers and headers.get("next")
